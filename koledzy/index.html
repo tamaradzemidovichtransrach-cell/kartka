@@ -21,17 +21,17 @@
         }
 
         body {
-            background: radial-gradient(ellipse at 50% 30%, #2f493d 0%, #1f3329 58%, #13211a 100%);
+            background: radial-gradient(ellipse at 50% 30%, #afc1b2 0%, #9bb0a0 46%, #7a9181 100%);
             font-family: 'Lato', 'Segoe UI', system-ui, sans-serif;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 18px;
+            padding: 14px 16px;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Miękki, ciepły śnieg w tle */
+        /* Miękki, kremowy śnieg w tle */
         #snowCanvas {
             position: fixed;
             inset: 0;
@@ -49,12 +49,13 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            gap: 14px;
         }
 
         /* Format pionowy 3:4 dopasowany do ilustracji i wysokości ekranu */
         .card-scene {
-            width: min(460px, 90vw, calc((100dvh - 118px) * 0.75));
+            width: min(460px, 92vw, calc((100vh - 102px) * 0.75));
+            width: min(460px, 92vw, calc((100dvh - 102px) * 0.75));
             max-width: 460px;
             perspective: 1500px;
         }
@@ -83,9 +84,9 @@
             border-radius: 6px;
             overflow: hidden;
             box-shadow:
-                0 26px 60px -14px rgba(8, 16, 12, 0.62),
-                0 4px 16px rgba(8, 16, 12, 0.28),
-                0 0 0 1px rgba(245, 240, 229, 0.22);
+                0 22px 48px -12px rgba(63, 82, 70, 0.24),
+                0 4px 14px rgba(63, 82, 70, 0.14),
+                0 0 0 1px rgba(255, 252, 245, 0.65);
         }
 
         /* ===== PRZÓD KARTKI (ILUSTRACJA 3:4) ===== */
@@ -104,29 +105,23 @@
             -webkit-user-drag: none;
         }
 
-        /* ===== REWERS (PAPIER KREMOWY + CIEPŁY MINIMALIZM) ===== */
+        /* ===== REWERS (PAPIER KREMOWY + JASNY MINIMALIZM) ===== */
         .card-back {
             transform: rotateY(180deg);
-            background:
-                radial-gradient(ellipse at 50% 0%, #fbf7ee 0%, #f5f0e5 60%, #ece5d5 100%);
-            color: #2f3a34;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            text-align: center;
-            padding: clamp(30px, 9%, 48px) clamp(28px, 10%, 48px);
+            background: radial-gradient(ellipse at 50% 0%, #fdfaf3 0%, #f5f0e5 62%, #ece4d3 100%);
+            color: #3f5246;
             box-shadow:
-                0 26px 60px -14px rgba(8, 16, 12, 0.62),
-                inset 0 0 56px rgba(193, 159, 102, 0.11);
+                0 22px 48px -12px rgba(63, 82, 70, 0.24),
+                0 4px 14px rgba(63, 82, 70, 0.14),
+                inset 0 0 52px rgba(193, 159, 102, 0.12);
         }
 
-        /* Delikatna faktura papieru */
+        /* Delikatna podwójna złota ramka */
         .card-back::before {
             content: '';
             position: absolute;
-            inset: clamp(12px, 3.2%, 18px);
-            border: 1px solid rgba(193, 159, 102, 0.44);
+            inset: 3.2%;
+            border: 1px solid rgba(193, 159, 102, 0.45);
             pointer-events: none;
             z-index: 1;
         }
@@ -134,8 +129,8 @@
         .card-back::after {
             content: '';
             position: absolute;
-            inset: clamp(16px, 4.2%, 23px);
-            border: 1px solid rgba(193, 159, 102, 0.18);
+            inset: 4.3%;
+            border: 1px solid rgba(193, 159, 102, 0.20);
             pointer-events: none;
             z-index: 1;
         }
@@ -144,101 +139,126 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            opacity: 0.038;
+            opacity: 0.036;
             z-index: 0;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
         }
 
-        .back-inner {
-            position: relative;
+        /* Wydzielony kontener do skalowania tekstu względem samej kartki (bez konfliktu z 3D flip) */
+        .back-container {
+            position: absolute;
+            inset: 0;
             z-index: 2;
+            container-type: size;
+            container-name: cardback;
+        }
+
+        .back-inner {
             width: 100%;
             height: 100%;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
+            text-align: center;
+            /* Fallback dla starszych przeglądarek + skalowanie wg szerokości kartki */
+            padding: clamp(22px, 6.2vh, 42px) clamp(24px, 7.5vw, 48px) clamp(20px, 5.5vh, 38px);
+            padding: 8.8cqw 10.5cqw 8.2cqw;
         }
 
         .ornament {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 100%;
-            max-width: 170px;
+            width: 46%;
+            max-width: 168px;
             flex-shrink: 0;
         }
 
         .ornament svg {
             width: 100%;
-            height: 18px;
+            height: 16px;
+            height: min(4.2cqw, 18px);
             display: block;
         }
 
         .message-block {
             width: 100%;
-            max-width: 340px;
             margin: auto 0;
-            padding: 8px 0;
+            padding: 6px 0;
+            padding: 1.5cqw 0;
         }
 
         .recipient-greeting {
             font-family: 'Playfair Display', Georgia, serif;
             font-style: italic;
             font-weight: 500;
-            font-size: clamp(1.18rem, 3.8vw, 1.56rem);
             color: #802527;
-            margin-bottom: clamp(14px, 2.8vh, 22px);
-            line-height: 1.28;
+            line-height: 1.25;
             word-wrap: break-word;
+            overflow-wrap: break-word;
+            /* Fallback + jednostki kontenera */
+            font-size: clamp(1.05rem, 3.3vh, 1.5rem);
+            font-size: clamp(0.92rem, 5.2cqw, 1.52rem);
+            margin-bottom: clamp(10px, 2.2vh, 19px);
+            margin-bottom: 4.2cqw;
         }
 
         .wishes-text {
             font-family: 'Lato', 'Segoe UI', sans-serif;
             font-weight: 300;
-            font-size: clamp(0.84rem, 2.35vw, 0.98rem);
-            line-height: 1.72;
-            color: #35403a;
+            color: #3f5246;
             letter-spacing: 0.008em;
+            /* Fallback + jednostki kontenera */
+            font-size: clamp(0.72rem, 2.15vh, 0.96rem);
+            font-size: clamp(0.62rem, 3.45cqw, 1rem);
+            line-height: 1.50;
         }
 
         .wishes-text p + p {
-            margin-top: clamp(10px, 1.8vh, 16px);
+            margin-top: clamp(8px, 1.6vh, 15px);
+            margin-top: 3.4cqw;
         }
 
         .signature-block {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
+            gap: 0.8cqw;
             flex-shrink: 0;
         }
 
         .sign-prefix {
             font-family: 'Lato', 'Segoe UI', sans-serif;
             font-weight: 300;
-            font-size: clamp(0.8rem, 2vw, 0.9rem);
-            color: #54645a;
+            color: #54685b;
             letter-spacing: 0.02em;
+            font-size: clamp(0.7rem, 1.85vh, 0.88rem);
+            font-size: clamp(0.6rem, 2.95cqw, 0.88rem);
+            line-height: 1.25;
         }
 
         .sign-name {
             font-family: 'Playfair Display', Georgia, serif;
             font-style: italic;
             font-weight: 500;
-            font-size: clamp(1.35rem, 4vw, 1.7rem);
             color: #802527;
-            line-height: 1.2;
-            margin-bottom: 10px;
+            line-height: 1.18;
+            font-size: clamp(1.12rem, 3.8vh, 1.72rem);
+            font-size: clamp(1rem, 6.2cqw, 1.78rem);
+            margin-bottom: clamp(4px, 1vh, 9px);
+            margin-bottom: 1.9cqw;
         }
 
         .sign-rule {
             width: 34px;
+            width: min(8cqw, 36px);
             height: 1px;
-            background: rgba(193, 159, 102, 0.72);
+            background: rgba(193, 159, 102, 0.78);
         }
 
-        /* ===== PRZYCISK OBROTU POD KARTKĄ ===== */
+        /* ===== PRZYCISK OBROTU POD KARTKĄ (JASNY KREM + SZAŁWIA) ===== */
         .controls {
             display: flex;
             justify-content: center;
@@ -246,40 +266,42 @@
         }
 
         .btn-turn {
-            background: rgba(245, 240, 229, 0.09);
-            border: 1px solid rgba(245, 240, 229, 0.28);
-            color: rgba(250, 246, 238, 0.94);
+            background: rgba(250, 246, 238, 0.84);
+            border: 1px solid rgba(193, 159, 102, 0.58);
+            color: #3f5246;
             padding: 8px 14px 8px 20px;
             border-radius: 999px;
             font-family: 'Lato', 'Segoe UI', sans-serif;
-            font-size: 0.86rem;
-            font-weight: 300;
-            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
+            box-shadow: 0 6px 18px rgba(63, 82, 70, 0.15);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            transition: background 0.25s ease, border-color 0.25s ease, transform 0.22s ease;
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.22s ease;
         }
 
         .btn-turn:hover {
-            background: rgba(245, 240, 229, 0.17);
-            border-color: rgba(245, 240, 229, 0.48);
+            background: rgba(255, 252, 246, 0.96);
+            border-color: rgba(193, 159, 102, 0.88);
+            color: #324438;
             transform: translateY(-1px);
         }
 
         .btn-turn:focus-visible {
-            outline: 2px solid rgba(193, 159, 102, 0.85);
+            outline: 2px solid #c19f66;
             outline-offset: 3px;
         }
 
         .turn-circle {
-            width: 26px;
-            height: 26px;
+            width: 25px;
+            height: 25px;
             border-radius: 50%;
-            border: 1px solid rgba(245, 240, 229, 0.45);
+            border: 1px solid rgba(63, 82, 70, 0.32);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -297,30 +319,40 @@
             transform: rotate(180deg);
         }
 
+        /* Fallback dla przeglądarek bez wsparcia dla container queries na niskich ekranach */
+        @supports not (container-type: size) {
+            @media (max-height: 700px) {
+                .back-inner {
+                    padding: 24px 28px 20px;
+                }
+                .recipient-greeting {
+                    font-size: 1.15rem;
+                    margin-bottom: 10px;
+                }
+                .wishes-text {
+                    font-size: 0.78rem;
+                    line-height: 1.46;
+                }
+                .wishes-text p + p {
+                    margin-top: 9px;
+                }
+                .sign-name {
+                    font-size: 1.32rem;
+                    margin-bottom: 5px;
+                }
+            }
+        }
+
         @media (max-width: 440px) {
             body {
-                padding: 14px;
+                padding: 12px;
             }
             .stage {
-                gap: 16px;
+                gap: 12px;
             }
-            .card-back {
-                padding: 28px 24px;
-            }
-            .wishes-text {
+            .btn-turn {
                 font-size: 0.82rem;
-                line-height: 1.56;
-            }
-            .recipient-greeting {
-                font-size: 1.15rem;
-                margin-bottom: 12px;
-            }
-            .sign-name {
-                font-size: 1.32rem;
-                margin-bottom: 6px;
-            }
-            .ornament {
-                max-width: 126px;
+                padding: 7px 12px 7px 18px;
             }
         }
 
@@ -346,26 +378,28 @@
                 <!-- REWERS -->
                 <div class="card-face card-back">
                     <div class="paper-grain" aria-hidden="true"></div>
-                    <div class="back-inner">
-                        <div class="ornament" aria-hidden="true">
-                            <svg viewBox="0 0 180 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <line x1="0" y1="10" x2="66" y2="10" stroke="#c19f66" stroke-width="0.7" stroke-opacity="0.75"/>
-                                <circle cx="74" cy="10" r="1.4" fill="#c19f66" fill-opacity="0.7"/>
-                                <path d="M90 2 L91.8 8.2 L98 10 L91.8 11.8 L90 18 L88.2 11.8 L82 10 L88.2 8.2 Z" fill="#c19f66" fill-opacity="0.9"/>
-                                <circle cx="106" cy="10" r="1.4" fill="#c19f66" fill-opacity="0.7"/>
-                                <line x1="114" y1="10" x2="180" y2="10" stroke="#c19f66" stroke-width="0.7" stroke-opacity="0.75"/>
-                            </svg>
-                        </div>
+                    <div class="back-container">
+                        <div class="back-inner">
+                            <div class="ornament" aria-hidden="true">
+                                <svg viewBox="0 0 180 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <line x1="0" y1="10" x2="66" y2="10" stroke="#c19f66" stroke-width="0.7" stroke-opacity="0.78"/>
+                                    <circle cx="74" cy="10" r="1.4" fill="#c19f66" fill-opacity="0.72"/>
+                                    <path d="M90 2 L91.8 8.2 L98 10 L91.8 11.8 L90 18 L88.2 11.8 L82 10 L88.2 8.2 Z" fill="#c19f66" fill-opacity="0.92"/>
+                                    <circle cx="106" cy="10" r="1.4" fill="#c19f66" fill-opacity="0.72"/>
+                                    <line x1="114" y1="10" x2="180" y2="10" stroke="#c19f66" stroke-width="0.7" stroke-opacity="0.78"/>
+                                </svg>
+                            </div>
 
-                        <div class="message-block">
-                            <div class="recipient-greeting" id="recipGreeting">Drodzy,</div>
-                            <div class="wishes-text" id="wishesContent"></div>
-                        </div>
+                            <div class="message-block">
+                                <div class="recipient-greeting" id="recipGreeting">Drodzy,</div>
+                                <div class="wishes-text" id="wishesContent"></div>
+                            </div>
 
-                        <div class="signature-block">
-                            <div class="sign-prefix">Ciepło pozdrawiam,</div>
-                            <div class="sign-name">Tamara</div>
-                            <div class="sign-rule" aria-hidden="true"></div>
+                            <div class="signature-block">
+                                <div class="sign-prefix">Ciepło pozdrawiam,</div>
+                                <div class="sign-name">Tamara</div>
+                                <div class="sign-rule" aria-hidden="true"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -386,19 +420,12 @@
     </main>
 
     <script>
-        const PRONOUN_FORMS = {
-            wy:      { dat: "Wam" },
-            ty:      { dat: "Ci" },
-            pan:     { dat: "Panu" },
-            pani:    { dat: "Pani" },
-            panstwo: { dat: "Państwu" }
-        };
-
-        function buildWishesParagraphs(formaKey) {
-            const p = PRONOUN_FORMS[formaKey] || PRONOUN_FORMS.wy;
+        function buildWishesParagraphs(greeting) {
+            // Po przecinku mała litera („życzę”), po wykrzykniku/kropce/znaku zapytania wielka („Życzę”)
+            const startVerb = /[!?.]$/.test(greeting) ? "Życzę" : "życzę";
             return [
-                `życzę ${p.dat} Świąt, podczas których można wreszcie odłożyć telefon, zwolnić tempo i po prostu pobyć blisko swoich. Niech będzie ciepło, spokojnie i bez żadnych nagłych spraw do załatwienia „na wczoraj”.`,
-                `Na Nowy Rok życzę ${p.dat} przede wszystkim zdrowia, spokoju ducha i dobrych ludzi wokół — a nam wszystkim jeszcze wielu udanych dni razem, wzajemnego wsparcia i samych prostych dróg.`
+                `${startVerb} Świąt, podczas których można wreszcie odłożyć telefon, zwolnić tempo i\u00a0po prostu pobyć blisko swoich. Niech będzie ciepło, spokojnie i\u00a0bez żadnych nagłych spraw do załatwienia „na\u00a0wczoraj”.`,
+                `Na\u00a0Nowy Rok życzę przede wszystkim zdrowia, spokoju ducha i\u00a0dobrych ludzi wokół\u00a0— a\u00a0nam wszystkim jeszcze wielu udanych dni razem, wzajemnego wsparcia i\u00a0samych prostych dróg.`
             ];
         }
 
@@ -424,12 +451,9 @@
             return text;
         }
 
-        function getParams() {
+        function getGreeting() {
             const params = new URLSearchParams(window.location.search);
             const rawTo = (params.get('to') || '').trim();
-            const rawForma = (params.get('forma') || 'wy').toLowerCase().trim();
-            const forma = PRONOUN_FORMS[rawForma] ? rawForma : 'wy';
-
             let to = rawTo;
             if (rawTo && /^[A-Za-z0-9+/=_\- ]+$/.test(rawTo)) {
                 try {
@@ -438,14 +462,14 @@
                     to = rawTo;
                 }
             }
-            return { to: normalizeGreeting(to), forma };
+            return normalizeGreeting(to);
         }
 
-        const { to, forma } = getParams();
-        document.getElementById('recipGreeting').textContent = to;
+        const greeting = getGreeting();
+        document.getElementById('recipGreeting').textContent = greeting;
 
         const wishesEl = document.getElementById('wishesContent');
-        buildWishesParagraphs(forma).forEach(text => {
+        buildWishesParagraphs(greeting).forEach(text => {
             const p = document.createElement('p');
             p.textContent = text;
             wishesEl.appendChild(p);
@@ -471,7 +495,7 @@
         });
         turnBtn.addEventListener('click', toggleFlip);
 
-        // ===== DELIKATNY CIEPŁY ŚNIEG =====
+        // ===== DELIKATNY KREMOWY ŚNIEG =====
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const canvas = document.getElementById('snowCanvas');
         const ctx = canvas.getContext('2d');
@@ -496,7 +520,7 @@
 
         function createFlake(randomY) {
             const isBokeh = Math.random() < 0.24;
-            const r = isBokeh ? Math.random() * 4.8 + 2.8 : Math.random() * 1.7 + 0.8;
+            const r = isBokeh ? Math.random() * 5.0 + 2.8 : Math.random() * 1.8 + 0.9;
             return {
                 x: Math.random() * width,
                 y: randomY ? Math.random() * height : -r * 2,
@@ -505,7 +529,7 @@
                 swayAmp: Math.random() * 0.32 + 0.08,
                 swaySpeed: Math.random() * 0.011 + 0.004,
                 phase: Math.random() * Math.PI * 2,
-                alpha: isBokeh ? Math.random() * 0.22 + 0.11 : Math.random() * 0.4 + 0.2,
+                alpha: isBokeh ? Math.random() * 0.18 + 0.20 : Math.random() * 0.30 + 0.34,
                 isBokeh
             };
         }
@@ -534,12 +558,12 @@
 
                 if (f.isBokeh) {
                     const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-                    grad.addColorStop(0, `rgba(250, 244, 228, ${f.alpha})`);
-                    grad.addColorStop(0.55, `rgba(235, 225, 200, ${f.alpha * 0.42})`);
-                    grad.addColorStop(1, 'rgba(235, 225, 200, 0)');
+                    grad.addColorStop(0, `rgba(255, 252, 244, ${f.alpha})`);
+                    grad.addColorStop(0.55, `rgba(248, 243, 230, ${f.alpha * 0.45})`);
+                    grad.addColorStop(1, 'rgba(248, 243, 230, 0)');
                     ctx.fillStyle = grad;
                 } else {
-                    ctx.fillStyle = `rgba(250, 244, 228, ${f.alpha})`;
+                    ctx.fillStyle = `rgba(255, 252, 244, ${f.alpha})`;
                 }
 
                 ctx.beginPath();
