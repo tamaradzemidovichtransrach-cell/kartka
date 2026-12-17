@@ -3,363 +3,638 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wesołych Świąt od TRANS-RACH!</title>
+    <title>Wesołych Świąt — TRANS-RACH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=PT+Sans:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        body {
-            background: radial-gradient(circle at center, #0a192f 0%, #030712 100%);
+
+        html, body {
+            height: 100%;
+            width: 100%;
             overflow: hidden;
-            font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            height: 100vh;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 50% 35%, #0c2e5e 0%, #061a38 55%, #030d1e 100%);
+            font-family: 'Lato', 'PT Sans', 'Segoe UI', system-ui, sans-serif;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            perspective: 1200px;
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
         }
-        canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
+
+        /* Miękki śnieg bokeh w tle */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
             z-index: 1;
         }
-        .container {
+
+        .stage {
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 620px;
-            padding: 15px;
+            max-width: 860px;
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 26px;
         }
+
+        .card-scene {
+            width: 100%;
+            perspective: 1600px;
+        }
+
         .card-wrapper {
             width: 100%;
-            aspect-ratio: 16 / 10;
+            aspect-ratio: 16 / 9;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 1.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+            transition: transform 1.15s cubic-bezier(0.35, 0.08, 0.2, 1);
             cursor: pointer;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-            border-radius: 12px;
+            outline: none;
         }
+
         .card-wrapper.flipped {
             transform: rotateY(180deg);
         }
+
         .card-face {
             position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             backface-visibility: hidden;
-            border-radius: 12px;
+            -webkit-backface-visibility: hidden;
+            border-radius: 6px;
             overflow: hidden;
-            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow:
+                0 28px 65px -16px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.12);
         }
-        /* FRONT KARTKI */
+
+        /* ===== PRZÓD KARTKI ===== */
         .card-front {
-            background: #0d1b2a;
+            background: #0a1f3d;
+            transform: rotateY(0deg);
         }
+
         .card-front img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center;
             display: block;
-        }
-        .front-overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, transparent 100%);
-            padding: 20px;
-            text-align: center;
-            color: #ffffff;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-        }
-        .front-title {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #ffd700;
-            margin-bottom: 5px;
-            letter-spacing: 1px;
-        }
-        .front-subtitle {
-            font-size: 1rem;
-            color: #f3f4f6;
-            font-weight: 300;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
-        /* TYŁ KARTKI */
+        /* Bardzo delikatny cień narożny dla czytelności napisu bez zasłaniania ciężarówki */
+        .front-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 12% 14%, rgba(6, 20, 42, 0.42) 0%, rgba(6, 20, 42, 0) 52%);
+            pointer-events: none;
+        }
+
+        .front-greeting {
+            position: absolute;
+            top: clamp(22px, 5.2%, 44px);
+            left: clamp(24px, 4.8%, 48px);
+            max-width: 44%;
+            pointer-events: none;
+            color: #fbf8f1;
+            text-shadow: 0 2px 18px rgba(4, 15, 32, 0.65);
+        }
+
+        .front-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: clamp(1.55rem, 3.6vw, 2.7rem);
+            line-height: 1.12;
+            letter-spacing: 0.01em;
+            color: #fcf9f2;
+        }
+
+        .front-subtitle {
+            margin-top: 8px;
+            font-family: 'Lato', 'PT Sans', sans-serif;
+            font-weight: 300;
+            font-size: clamp(0.75rem, 1.25vw, 0.96rem);
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(252, 249, 242, 0.9);
+        }
+
+        /* ===== REWERS (STYL PAPIEROWEJ KARTKI PREMIUM) ===== */
         .card-back {
-            background: radial-gradient(circle at top, #1a0808 0%, #0d0404 100%);
             transform: rotateY(180deg);
+            background:
+                radial-gradient(ellipse at 50% 0%, #fffdf9 0%, #f8f4ec 58%, #f1ebdf 100%);
+            color: #2b2723;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
-            padding: 25px 35px;
             text-align: center;
-            border: 3px solid #d4af37;
-            box-shadow: inset 0 0 40px rgba(212, 175, 55, 0.2);
+            padding: clamp(28px, 6.2%, 52px) clamp(30px, 8%, 78px);
+            box-shadow:
+                0 28px 65px -16px rgba(0, 0, 0, 0.65),
+                inset 0 0 60px rgba(184, 147, 74, 0.08);
         }
+
+        /* Subtelna złota ramka wewnętrzna */
         .card-back::before {
             content: '';
             position: absolute;
-            top: 10px; left: 10px; right: 10px; bottom: 10px;
-            border: 1px solid rgba(212, 175, 55, 0.4);
+            inset: clamp(12px, 2.8%, 22px);
+            border: 1px solid rgba(184, 147, 74, 0.42);
             pointer-events: none;
-            border-radius: 6px;
         }
-        .header-decor {
-            font-size: 1.1rem;
-            color: #d4af37;
-            margin-bottom: 5px;
-            letter-spacing: 2px;
+
+        /* Delikatne drugie obramowanie */
+        .card-back::after {
+            content: '';
+            position: absolute;
+            inset: clamp(16px, 3.6%, 27px);
+            border: 1px solid rgba(184, 147, 74, 0.16);
+            pointer-events: none;
         }
+
+        .back-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 240px;
+            opacity: 0.9;
+        }
+
+        .ornament svg {
+            width: 100%;
+            height: 20px;
+            display: block;
+        }
+
+        .message-block {
+            max-width: 580px;
+            margin: auto 0;
+            padding: 10px 0;
+        }
+
         .recipient-name {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 12px;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-weight: 500;
+            font-size: clamp(1.2rem, 2.35vw, 1.72rem);
+            color: #1f242d;
+            letter-spacing: 0.015em;
+            margin-bottom: clamp(12px, 2.2vh, 22px);
+            line-height: 1.3;
         }
+
         .wishes-text {
-            font-size: 0.95rem;
-            line-height: 1.6;
-            color: #f3f4f6;
-            margin-bottom: 15px;
-            font-style: italic;
+            font-family: 'Lato', 'PT Sans', 'Segoe UI', sans-serif;
+            font-weight: 300;
+            font-size: clamp(0.88rem, 1.45vw, 1.06rem);
+            line-height: 1.72;
+            color: #46413c;
         }
-        .company-logo {
-            margin-top: auto;
+
+        .brand-footer {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-        }
-        .company-name {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: #e63946;
-            letter-spacing: 3px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.7);
-        }
-        .company-sub {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: #d4af37;
-            letter-spacing: 2px;
+            gap: 6px;
         }
 
-        /* PRZYCISKI STERUJĄCE */
-        .controls {
-            margin-top: 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
+        .brand-rule {
+            width: 38px;
+            height: 1px;
+            background: rgba(184, 147, 74, 0.7);
+            margin-bottom: 4px;
         }
-        .btn-action {
-            background: linear-gradient(135deg, #b22222 0%, #8b0000 100%);
-            border: 1px solid #d4af37;
-            color: #ffffff;
-            padding: 12px 25px;
-            border-radius: 30px;
-            font-size: 0.95rem;
+
+        .brand-name {
+            font-family: 'Playfair Display', Georgia, serif;
             font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            font-size: clamp(1.05rem, 1.85vw, 1.38rem);
+            letter-spacing: 0.24em;
+            text-indent: 0.24em;
+            color: #8c1d24;
+        }
+
+        .brand-sub {
+            font-family: 'Lato', 'PT Sans', sans-serif;
+            font-weight: 400;
+            font-size: clamp(0.58rem, 0.85vw, 0.68rem);
+            letter-spacing: 0.28em;
+            text-indent: 0.28em;
+            text-transform: uppercase;
+            color: #9c8657;
+        }
+
+        /* ===== ELEGANCKIE STEROWANIE POD KARTKĄ ===== */
+        .controls {
+            width: 100%;
             display: flex;
+            justify-content: center;
             align-items: center;
-            gap: 8px;
-            transition: all 0.3s ease;
         }
-        .btn-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
-            background: linear-gradient(135deg, #d42222 0%, #a00000 100%);
+
+        .btn-turn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 8px 18px 8px 22px;
+            border-radius: 999px;
+            font-family: 'Lato', 'PT Sans', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 300;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background 0.28s ease, border-color 0.28s ease, color 0.28s ease, transform 0.25s ease;
         }
-        .arrow-icon {
-            font-size: 1.2rem;
-            transition: transform 0.3s;
+
+        .btn-turn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.42);
+            color: #ffffff;
+            transform: translateY(-1px);
         }
-        .flipped .arrow-icon {
+
+        .btn-turn:focus-visible {
+            outline: 2px solid rgba(212, 175, 55, 0.75);
+            outline-offset: 3px;
+        }
+
+        .turn-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.55s cubic-bezier(0.35, 0.08, 0.2, 1), border-color 0.28s ease;
+        }
+
+        .btn-turn:hover .turn-circle {
+            border-color: #ffffff;
+        }
+
+        .turn-circle svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            transition: transform 0.55s cubic-bezier(0.35, 0.08, 0.2, 1);
+        }
+
+        .btn-turn.is-flipped .turn-circle svg {
             transform: rotate(180deg);
         }
 
-        @media (max-width: 480px) {
-            .front-title { font-size: 1.3rem; }
-            .front-subtitle { font-size: 0.85rem; }
-            .recipient-name { font-size: 1.1rem; }
-            .wishes-text { font-size: 0.8rem; line-height: 1.4; }
-            .company-name { font-size: 1.1rem; }
+        /* Dopasowanie na małe ekrany telefonów */
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            .stage {
+                gap: 20px;
+            }
+
+            .card-wrapper {
+                aspect-ratio: 4 / 3;
+            }
+
+            .card-front img {
+                object-position: 62% center;
+            }
+
+            .front-greeting {
+                max-width: 68%;
+                top: 18px;
+                left: 18px;
+            }
+
+            .front-title {
+                font-size: 1.5rem;
+            }
+
+            .front-subtitle {
+                margin-top: 4px;
+                font-size: 0.68rem;
+                letter-spacing: 0.11em;
+            }
+
+            .card-back {
+                padding: 26px 26px;
+            }
+
+            .ornament {
+                max-width: 150px;
+            }
+
+            .ornament svg {
+                height: 15px;
+            }
+
+            .recipient-name {
+                font-size: 1.12rem;
+                margin-bottom: 10px;
+            }
+
+            .wishes-text {
+                font-size: 0.82rem;
+                line-height: 1.52;
+            }
+
+            .brand-name {
+                font-size: 0.96rem;
+                letter-spacing: 0.2em;
+                text-indent: 0.2em;
+            }
+
+            .brand-sub {
+                font-size: 0.54rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <canvas id="snowCanvas"></canvas>
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-    <div class="container">
-        <div class="card-wrapper" id="card" onclick="toggleFlip()">
-            <!-- FRONT -->
-            <div class="card-face card-front">
-                <img src="REFF93F006.jpg" alt="TRANS-RACH Christmas Truck">
-                <div class="front-overlay">
-                    <div class="front-title" id="frontTitle">Wesołych Świąt!</div>
-                    <div class="front-subtitle">TRANS-RACH</div>
+    <main class="stage">
+        <div class="card-scene">
+            <div class="card-wrapper" id="card" role="button" tabindex="0" aria-label="Obróć kartkę">
+                <!-- PRZÓD -->
+                <div class="card-face card-front">
+                    <img src="truck.jpeg" alt="TRANS-RACH świąteczna ciężarówka na zimowej drodze">
+                    <div class="front-vignette"></div>
+                    <div class="front-greeting">
+                        <div class="front-title" id="frontTitle">Wesołych Świąt</div>
+                        <div class="front-subtitle" id="frontSubtitle">i szczęśliwego Nowego Roku</div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- TYŁ -->
-            <div class="card-face card-back">
-                <div class="header-decor">✨ ★ ✨</div>
-                <div class="recipient-name" id="recipGreeting">Szanowna Pani Tamara Dzemidovich</div>
-                <div class="wishes-text" id="wishesContent">
-                    Życzymy Państwu radosnych, spokojnych Świąt Bożego Narodzenia oraz pomyślności i sukcesów w nadchodzącym Nowym Roku.<br><br>
-                    Dziękujemy za zaufanie, udaną współpracę i każdy wspólnie przejechany kilometr!
-                </div>
-                <div class="company-logo">
-                    <div class="company-name">TRANS-RACH</div>
-                    <div class="company-sub">TRANSPORT & LOGISTICS</div>
+                <!-- REWERS -->
+                <div class="card-face card-back">
+                    <div class="back-inner">
+                        <div class="ornament" aria-hidden="true">
+                            <svg viewBox="0 0 240 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="0" y1="10" x2="96" y2="10" stroke="#b8934a" stroke-width="0.7" stroke-opacity="0.7"/>
+                                <path d="M120 2 L122.1 7.9 L128 10 L122.1 12.1 L120 18 L117.9 12.1 L112 10 L117.9 7.9 Z" fill="#b8934a" fill-opacity="0.85"/>
+                                <circle cx="104" cy="10" r="1.4" fill="#b8934a" fill-opacity="0.65"/>
+                                <circle cx="136" cy="10" r="1.4" fill="#b8934a" fill-opacity="0.65"/>
+                                <line x1="144" y1="10" x2="240" y2="10" stroke="#b8934a" stroke-width="0.7" stroke-opacity="0.7"/>
+                            </svg>
+                        </div>
+
+                        <div class="message-block">
+                            <div class="recipient-name" id="recipGreeting"></div>
+                            <div class="wishes-text" id="wishesContent"></div>
+                        </div>
+
+                        <div class="brand-footer">
+                            <div class="brand-rule"></div>
+                            <div class="brand-name">TRANS-RACH</div>
+                            <div class="brand-sub">Transport &amp; Logistics</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <div class="controls">
-            <button class="btn-action" onclick="toggleFlip()">
-                <span id="btnText">Kliknij, aby otworzyć</span>
-                <span class="arrow-icon">➔</span>
+            <button type="button" class="btn-turn" id="turnBtn" aria-pressed="false">
+                <span id="btnText">Kliknij, aby obrócić</span>
+                <span class="turn-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="13 6 19 12 13 18"></polyline>
+                    </svg>
+                </span>
             </button>
         </div>
-    </div>
+    </main>
 
     <script>
         const TRANSLATIONS = {
             pl: {
-                title: "Wesołych Świąt!",
-                btnOpen: "Kliknij, aby otworzyć",
-                btnBack: "Zobacz okładkę",
+                docTitle: "Wesołych Świąt — TRANS-RACH",
+                title: "Wesołych Świąt",
+                subtitle: "i szczęśliwego Nowego Roku",
+                btnOpen: "Kliknij, aby obrócić",
+                btnBack: "Wróć do okładki",
                 defaultGreeting: "Szanowni Państwo,",
-                wishes: "Życzymy Państwu radosnych, spokojnych Świąt Bożego Narodzenia oraz pomyślności i sukcesów w nadchodzącym Nowym Roku.<br><br>Dziękujemy za zaufanie, udaną współpracę i każdy wspólnie przejechany kilometr!<br><br>Zespół TRANS-RACH"
+                wishes: "Życzymy Państwu spokojnych, radosnych Świąt Bożego Narodzenia oraz pomyślności i sukcesów w nadchodzącym Nowym Roku.<br><br>Dziękujemy za zaufanie, owocną współpracę i każdy wspólnie pokonany kilometr."
             },
             en: {
-                title: "Merry Christmas!",
-                btnOpen: "Click to open",
-                btnBack: "View cover",
-                defaultGreeting: "Dear Partners & Friends,",
-                wishes: "We wish you a joyful, peaceful Christmas and a prosperous, successful New Year.<br><br>Thank you for your trust, wonderful cooperation, and every shared mile along the way!<br><br>TRANS-RACH Team"
+                docTitle: "Season's Greetings — TRANS-RACH",
+                title: "Merry Christmas",
+                subtitle: "and a Happy New Year",
+                btnOpen: "Click to turn",
+                btnBack: "View front",
+                defaultGreeting: "Dear Partners,",
+                wishes: "We wish you peaceful, joyful Holidays and continued success and prosperity in the coming New Year.<br><br>Thank you for your trust, valued cooperation, and every mile we have traveled together."
             },
             ru: {
-                title: "С Рождеством и Новым Годом!",
-                btnOpen: "Нажмите, чтобы открыть",
-                btnBack: "Посмотреть обложку",
-                defaultGreeting: "Уважаемые Партнеры,",
-                wishes: "Искренне поздравляем Вас с Рождеством и наступающим Новым Годом!<br>Желаем Вам мира, крепкого здоровья, благополучия и успехов во всех делах.<br><br>Благодарим за доверие, надежное партнерство и совместные дороги!<br><br>Коллектив TRANS-RACH"
+                docTitle: "С праздниками — TRANS-RACH",
+                title: "С Рождеством",
+                subtitle: "и Новым годом",
+                btnOpen: "Нажмите, чтобы перевернуть",
+                btnBack: "Вернуться к обложке",
+                defaultGreeting: "Уважаемые партнёры,",
+                wishes: "Желаем Вам светлого, спокойного Рождества, здоровья, благополучия и успехов в наступающем Новом году.<br><br>Благодарим за доверие, надёжное сотрудничество и каждый совместно пройденный километр."
             },
             hr: {
-                title: "Čestit Božić!",
-                btnOpen: "Kliknite za otvaranje",
+                docTitle: "Sretni blagdani — TRANS-RACH",
+                title: "Čestit Božić",
+                subtitle: "i sretna Nova godina",
+                btnOpen: "Kliknite za okretanje",
                 btnBack: "Pogledajte naslovnicu",
                 defaultGreeting: "Poštovani partneri,",
-                wishes: "Želimo Vam čestit i blagoslovljen Božić te sretnu, mirnu i uspješnu Novu godinu!<br><br>Zahvaljujemo Vam na ukazanom povjerenju, izvrsnoj suradnji i svakom zajedničkom kilometru!<br><br>Vaš tim TRANS-RACH"
+                wishes: "Želimo Vam miran i radostan Božić te puno zdravlja, sreće i uspjeha u nadolazećoj Novoj godini.<br><br>Zahvaljujemo Vam na povjerenju, uspješnoj suradnji i svakom zajedničkom kilometru."
             },
             sr: {
-                title: "Srećan Božić!",
-                btnOpen: "Kliknite za otvaranje",
-                btnBack: "Pogledajte naslovnicu",
+                docTitle: "Srećni praznici — TRANS-RACH",
+                title: "Srećan Božić",
+                subtitle: "i srećna Nova godina",
+                btnOpen: "Kliknite za okretanje",
+                btnBack: "Pogledajte naslovnu stranu",
                 defaultGreeting: "Poštovani partneri,",
-                wishes: "Želimo Vam srećan Božić i uspešnu Novu godinu!<br><br>Zahvaljujemo Vam na ukazanom poverenju, plodnoj saradnji i svakom zajedničkom kilometru!<br><br>Vaš tim TRANS-RACH"
+                wishes: "Želimo Vam miran i radostan Božić, kao i puno zdravlja, sreće i uspeha u predstojećoj Novoj godini.<br><br>Zahvaljujemo Vam na ukazanom poverenju, uspešnoj saradnji i svakom zajedničkom kilometru."
             }
         };
 
+        function decodeBase64Utf8(raw) {
+            const normalized = raw.trim().replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+            const padded = normalized.padEnd(normalized.length + (4 - normalized.length % 4) % 4, '=');
+            const binary = atob(padded);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+            if (/[\x00-\x08\x0E-\x1F\x7F]/.test(decoded)) {
+                throw new Error('Nieprawidłowy tekst');
+            }
+            return decoded.trim();
+        }
+
         function getParams() {
             const params = new URLSearchParams(window.location.search);
-            let to = params.get('to') || '';
-            let lang = (params.get('lang') || 'pl').toLowerCase();
-            
-            // Obsługa Base64, jeśli przekazano zakodowane imię
-            try {
-                if (to && !to.includes(' ') && (to.length % 4 === 0 || to.endsWith('='))) {
-                    to = decodeURIComponent(escape(atob(to)));
-                }
-            } catch(e) {}
-
+            const rawTo = (params.get('to') || '').trim();
+            let lang = (params.get('lang') || 'pl').toLowerCase().trim();
             if (!TRANSLATIONS[lang]) lang = 'pl';
+
+            let to = rawTo;
+            if (rawTo && /^[A-Za-z0-9+/=_\- ]+$/.test(rawTo)) {
+                try {
+                    to = decodeBase64Utf8(rawTo);
+                } catch (e) {
+                    to = rawTo;
+                }
+            }
             return { to, lang };
         }
 
         const { to, lang } = getParams();
         const t = TRANSLATIONS[lang];
 
-        document.getElementById('frontTitle').innerText = t.title;
-        document.getElementById('btnText').innerText = t.btnOpen;
+        document.documentElement.lang = lang;
+        document.title = t.docTitle;
+        document.getElementById('frontTitle').textContent = t.title;
+        document.getElementById('frontSubtitle').textContent = t.subtitle;
+        document.getElementById('btnText').textContent = t.btnOpen;
         document.getElementById('wishesContent').innerHTML = t.wishes;
+        document.getElementById('recipGreeting').textContent = to || t.defaultGreeting;
 
-        if (to) {
-            document.getElementById('recipGreeting').innerText = to;
-        } else {
-            document.getElementById('recipGreeting').innerText = t.defaultGreeting;
-        }
+        const card = document.getElementById('card');
+        const turnBtn = document.getElementById('turnBtn');
+        const btnText = document.getElementById('btnText');
 
         function toggleFlip() {
-            const card = document.getElementById('card');
-            const btnText = document.getElementById('btnText');
-            card.classList.toggle('flipped');
-            if (card.classList.contains('flipped')) {
-                btnText.innerText = t.btnBack;
-            } else {
-                btnText.innerText = t.btnOpen;
-            }
+            const isFlipped = card.classList.toggle('flipped');
+            turnBtn.classList.toggle('is-flipped', isFlipped);
+            turnBtn.setAttribute('aria-pressed', String(isFlipped));
+            btnText.textContent = isFlipped ? t.btnBack : t.btnOpen;
         }
 
-        // --- ANIMACJA ŚNIEGU (Canvas) ---
+        card.addEventListener('click', toggleFlip);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleFlip();
+            }
+        });
+        turnBtn.addEventListener('click', toggleFlip);
+
+        // ===== ANIMACJA MIĘKKICH PŁATKÓW ŚNIEGU (BOKEH) =====
         const canvas = document.getElementById('snowCanvas');
         const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-        const flakes = [];
-        for (let i = 0; i < 110; i++) {
-            flakes.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                r: Math.random() * 3 + 1,
-                d: Math.random() * 1 + 0.5,
-                drift: Math.random() * 0.5 - 0.25
-            });
+        function resizeCanvas() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        function draw() {
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const FLAKE_COUNT = width < 600 ? 60 : 95;
+        const flakes = [];
+
+        function createFlake(randomY) {
+            const isBokeh = Math.random() < 0.22;
+            const r = isBokeh ? Math.random() * 5.2 + 3.2 : Math.random() * 1.9 + 0.9;
+            return {
+                x: Math.random() * width,
+                y: randomY ? Math.random() * height : -r * 2,
+                r,
+                speedY: isBokeh ? Math.random() * 0.45 + 0.22 : Math.random() * 0.65 + 0.35,
+                swayAmp: Math.random() * 0.35 + 0.1,
+                swaySpeed: Math.random() * 0.012 + 0.004,
+                phase: Math.random() * Math.PI * 2,
+                alpha: isBokeh ? Math.random() * 0.28 + 0.16 : Math.random() * 0.5 + 0.28,
+                isBokeh
+            };
+        }
+
+        for (let i = 0; i < FLAKE_COUNT; i++) {
+            flakes.push(createFlake(true));
+        }
+
+        function animateSnow() {
             ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.beginPath();
+
             for (let i = 0; i < flakes.length; i++) {
                 const f = flakes[i];
-                ctx.moveTo(f.x, f.y);
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+                f.phase += f.swaySpeed;
+                f.y += f.speedY;
+                f.x += Math.sin(f.phase) * f.swayAmp;
 
-                f.y += f.d;
-                f.x += f.drift;
-
-                if (f.y > height) {
-                    flakes[i] = { x: Math.random() * width, y: 0, r: f.r, d: f.d, drift: f.drift };
+                if (f.y > height + f.r * 2) {
+                    flakes[i] = createFlake(false);
+                } else if (f.x > width + f.r * 2) {
+                    f.x = -f.r * 2;
+                } else if (f.x < -f.r * 2) {
+                    f.x = width + f.r * 2;
                 }
+
+                if (f.isBokeh) {
+                    const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+                    grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
+                    grad.addColorStop(0.55, `rgba(230, 242, 255, ${f.alpha * 0.45})`);
+                    grad.addColorStop(1, 'rgba(230, 242, 255, 0)');
+                    ctx.fillStyle = grad;
+                } else {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                }
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
             }
-            ctx.fill();
-            requestAnimationFrame(draw);
+
+            requestAnimationFrame(animateSnow);
         }
-        draw();
+
+        animateSnow();
     </script>
 </body>
 </html>
