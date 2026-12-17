@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wesołych Świąt — od Tamary</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 50% 30%, #2f493d 0%, #1f3329 58%, #13211a 100%);
+            font-family: 'Lato', 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Miękki, ciepły śnieg w tle */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Format pionowy 3:4 dopasowany do ilustracji i wysokości ekranu */
+        .card-scene {
+            width: min(460px, 90vw, calc((100dvh - 118px) * 0.75));
+            max-width: 460px;
+            perspective: 1500px;
+        }
+
+        .card-wrapper {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.1s cubic-bezier(0.35, 0.08, 0.2, 1);
+            cursor: pointer;
+            outline: none;
+        }
+
+        .card-wrapper.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow:
+                0 26px 60px -14px rgba(8, 16, 12, 0.62),
+                0 4px 16px rgba(8, 16, 12, 0.28),
+                0 0 0 1px rgba(245, 240, 229, 0.22);
+        }
+
+        /* ===== PRZÓD KARTKI (ILUSTRACJA 3:4) ===== */
+        .card-front {
+            background: #f5f0e5;
+            transform: rotateY(0deg);
+        }
+
+        .card-front img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* ===== REWERS (PAPIER KREMOWY + CIEPŁY MINIMALIZM) ===== */
+        .card-back {
+            transform: rotateY(180deg);
+            background:
+                radial-gradient(ellipse at 50% 0%, #fbf7ee 0%, #f5f0e5 60%, #ece5d5 100%);
+            color: #2f3a34;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: clamp(30px, 9%, 48px) clamp(28px, 10%, 48px);
+            box-shadow:
+                0 26px 60px -14px rgba(8, 16, 12, 0.62),
+                inset 0 0 56px rgba(193, 159, 102, 0.11);
+        }
+
+        /* Delikatna faktura papieru */
+        .card-back::before {
+            content: '';
+            position: absolute;
+            inset: clamp(12px, 3.2%, 18px);
+            border: 1px solid rgba(193, 159, 102, 0.44);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card-back::after {
+            content: '';
+            position: absolute;
+            inset: clamp(16px, 4.2%, 23px);
+            border: 1px solid rgba(193, 159, 102, 0.18);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .paper-grain {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.038;
+            z-index: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        }
+
+        .back-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 170px;
+            flex-shrink: 0;
+        }
+
+        .ornament svg {
+            width: 100%;
+            height: 18px;
+            display: block;
+        }
+
+        .message-block {
+            width: 100%;
+            max-width: 340px;
+            margin: auto 0;
+            padding: 8px 0;
+        }
+
+        .recipient-greeting {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: clamp(1.18rem, 3.8vw, 1.56rem);
+            color: #802527;
+            margin-bottom: clamp(14px, 2.8vh, 22px);
+            line-height: 1.28;
+            word-wrap: break-word;
+        }
+
+        .wishes-text {
+            font-family: 'Lato', 'Segoe UI', sans-serif;
+            font-weight: 300;
+            font-size: clamp(0.84rem, 2.35vw, 0.98rem);
+            line-height: 1.72;
+            color: #35403a;
+            letter-spacing: 0.008em;
+        }
+
+        .wishes-text p + p {
+            margin-top: clamp(10px, 1.8vh, 16px);
+        }
+
+        .signature-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .sign-prefix {
+            font-family: 'Lato', 'Segoe UI', sans-serif;
+            font-weight: 300;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            color: #54645a;
+            letter-spacing: 0.02em;
+        }
+
+        .sign-name {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: clamp(1.35rem, 4vw, 1.7rem);
+            color: #802527;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .sign-rule {
+            width: 34px;
+            height: 1px;
+            background: rgba(193, 159, 102, 0.72);
+        }
+
+        /* ===== PRZYCISK OBROTU POD KARTKĄ ===== */
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-turn {
+            background: rgba(245, 240, 229, 0.09);
+            border: 1px solid rgba(245, 240, 229, 0.28);
+            color: rgba(250, 246, 238, 0.94);
+            padding: 8px 14px 8px 20px;
+            border-radius: 999px;
+            font-family: 'Lato', 'Segoe UI', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.22s ease;
+        }
+
+        .btn-turn:hover {
+            background: rgba(245, 240, 229, 0.17);
+            border-color: rgba(245, 240, 229, 0.48);
+            transform: translateY(-1px);
+        }
+
+        .btn-turn:focus-visible {
+            outline: 2px solid rgba(193, 159, 102, 0.85);
+            outline-offset: 3px;
+        }
+
+        .turn-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid rgba(245, 240, 229, 0.45);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.25s ease;
+        }
+
+        .turn-circle svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            transition: transform 0.55s cubic-bezier(0.35, 0.08, 0.2, 1);
+        }
+
+        .btn-turn.is-flipped .turn-circle svg {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 440px) {
+            body {
+                padding: 14px;
+            }
+            .stage {
+                gap: 16px;
+            }
+            .card-back {
+                padding: 28px 24px;
+            }
+            .wishes-text {
+                font-size: 0.82rem;
+                line-height: 1.56;
+            }
+            .recipient-greeting {
+                font-size: 1.15rem;
+                margin-bottom: 12px;
+            }
+            .sign-name {
+                font-size: 1.32rem;
+                margin-bottom: 6px;
+            }
+            .ornament {
+                max-width: 126px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card-wrapper, .turn-circle svg, .btn-turn {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <main class="stage">
+        <div class="card-scene">
+            <div class="card-wrapper" id="card" role="button" tabindex="0" aria-label="Obróć kartkę z życzeniami">
+                <!-- PRZÓD -->
+                <div class="card-face card-front">
+                    <img src="kartka_koledzy.jpg" alt="Minimalistyczna ilustracja świąteczna — Wesołych Świąt i Szczęśliwego Nowego Roku">
+                </div>
+
+                <!-- REWERS -->
+                <div class="card-face card-back">
+                    <div class="paper-grain" aria-hidden="true"></div>
+                    <div class="back-inner">
+                        <div class="ornament" aria-hidden="true">
+                            <svg viewBox="0 0 180 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <line x1="0" y1="10" x2="66" y2="10" stroke="#c19f66" stroke-width="0.7" stroke-opacity="0.75"/>
+                                <circle cx="74" cy="10" r="1.4" fill="#c19f66" fill-opacity="0.7"/>
+                                <path d="M90 2 L91.8 8.2 L98 10 L91.8 11.8 L90 18 L88.2 11.8 L82 10 L88.2 8.2 Z" fill="#c19f66" fill-opacity="0.9"/>
+                                <circle cx="106" cy="10" r="1.4" fill="#c19f66" fill-opacity="0.7"/>
+                                <line x1="114" y1="10" x2="180" y2="10" stroke="#c19f66" stroke-width="0.7" stroke-opacity="0.75"/>
+                            </svg>
+                        </div>
+
+                        <div class="message-block">
+                            <div class="recipient-greeting" id="recipGreeting">Drodzy,</div>
+                            <div class="wishes-text" id="wishesContent"></div>
+                        </div>
+
+                        <div class="signature-block">
+                            <div class="sign-prefix">Ciepło pozdrawiam,</div>
+                            <div class="sign-name">Tamara</div>
+                            <div class="sign-rule" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button type="button" class="btn-turn" id="turnBtn" aria-pressed="false">
+                <span id="btnText">Kliknij, aby obrócić</span>
+                <span class="turn-circle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="13 6 19 12 13 18"></polyline>
+                    </svg>
+                </span>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const PRONOUN_FORMS = {
+            wy:      { dat: "Wam" },
+            ty:      { dat: "Ci" },
+            pan:     { dat: "Panu" },
+            pani:    { dat: "Pani" },
+            panstwo: { dat: "Państwu" }
+        };
+
+        function buildWishesParagraphs(formaKey) {
+            const p = PRONOUN_FORMS[formaKey] || PRONOUN_FORMS.wy;
+            return [
+                `życzę ${p.dat} Świąt, podczas których można wreszcie odłożyć telefon, zwolnić tempo i po prostu pobyć blisko swoich. Niech będzie ciepło, spokojnie i bez żadnych nagłych spraw do załatwienia „na wczoraj”.`,
+                `Na Nowy Rok życzę ${p.dat} przede wszystkim zdrowia, spokoju ducha i dobrych ludzi wokół — a nam wszystkim jeszcze wielu udanych dni razem, wzajemnego wsparcia i samych prostych dróg.`
+            ];
+        }
+
+        function decodeBase64Utf8(raw) {
+            const normalized = raw.trim().replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+            const padded = normalized.padEnd(normalized.length + (4 - normalized.length % 4) % 4, '=');
+            const binary = atob(padded);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+            if (/[\x00-\x08\x0E-\x1F\x7F]/.test(decoded)) {
+                throw new Error('Nieprawidłowy tekst');
+            }
+            return decoded.trim();
+        }
+
+        function normalizeGreeting(raw) {
+            let text = raw.replace(/\s+/g, ' ').trim();
+            if (!text) return "Drodzy,";
+            text = text.replace(/[,;:\s]+([,!?.])$/, '$1');
+            if (!/[,!?.]$/.test(text)) {
+                text += ',';
+            }
+            return text;
+        }
+
+        function getParams() {
+            const params = new URLSearchParams(window.location.search);
+            const rawTo = (params.get('to') || '').trim();
+            const rawForma = (params.get('forma') || 'wy').toLowerCase().trim();
+            const forma = PRONOUN_FORMS[rawForma] ? rawForma : 'wy';
+
+            let to = rawTo;
+            if (rawTo && /^[A-Za-z0-9+/=_\- ]+$/.test(rawTo)) {
+                try {
+                    to = decodeBase64Utf8(rawTo);
+                } catch (e) {
+                    to = rawTo;
+                }
+            }
+            return { to: normalizeGreeting(to), forma };
+        }
+
+        const { to, forma } = getParams();
+        document.getElementById('recipGreeting').textContent = to;
+
+        const wishesEl = document.getElementById('wishesContent');
+        buildWishesParagraphs(forma).forEach(text => {
+            const p = document.createElement('p');
+            p.textContent = text;
+            wishesEl.appendChild(p);
+        });
+
+        const card = document.getElementById('card');
+        const turnBtn = document.getElementById('turnBtn');
+        const btnText = document.getElementById('btnText');
+
+        function toggleFlip() {
+            const isFlipped = card.classList.toggle('flipped');
+            turnBtn.classList.toggle('is-flipped', isFlipped);
+            turnBtn.setAttribute('aria-pressed', String(isFlipped));
+            btnText.textContent = isFlipped ? "Wróć do okładki" : "Kliknij, aby obrócić";
+        }
+
+        card.addEventListener('click', toggleFlip);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleFlip();
+            }
+        });
+        turnBtn.addEventListener('click', toggleFlip);
+
+        // ===== DELIKATNY CIEPŁY ŚNIEG =====
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+
+        function resizeCanvas() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const FLAKE_COUNT = width < 600 ? 45 : 70;
+        const flakes = [];
+
+        function createFlake(randomY) {
+            const isBokeh = Math.random() < 0.24;
+            const r = isBokeh ? Math.random() * 4.8 + 2.8 : Math.random() * 1.7 + 0.8;
+            return {
+                x: Math.random() * width,
+                y: randomY ? Math.random() * height : -r * 2,
+                r,
+                speedY: isBokeh ? Math.random() * 0.36 + 0.16 : Math.random() * 0.5 + 0.26,
+                swayAmp: Math.random() * 0.32 + 0.08,
+                swaySpeed: Math.random() * 0.011 + 0.004,
+                phase: Math.random() * Math.PI * 2,
+                alpha: isBokeh ? Math.random() * 0.22 + 0.11 : Math.random() * 0.4 + 0.2,
+                isBokeh
+            };
+        }
+
+        for (let i = 0; i < FLAKE_COUNT; i++) {
+            flakes.push(createFlake(true));
+        }
+
+        function drawFrame() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                if (!prefersReduced) {
+                    f.phase += f.swaySpeed;
+                    f.y += f.speedY;
+                    f.x += Math.sin(f.phase) * f.swayAmp;
+
+                    if (f.y > height + f.r * 2) {
+                        flakes[i] = createFlake(false);
+                    } else if (f.x > width + f.r * 2) {
+                        f.x = -f.r * 2;
+                    } else if (f.x < -f.r * 2) {
+                        f.x = width + f.r * 2;
+                    }
+                }
+
+                if (f.isBokeh) {
+                    const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+                    grad.addColorStop(0, `rgba(250, 244, 228, ${f.alpha})`);
+                    grad.addColorStop(0.55, `rgba(235, 225, 200, ${f.alpha * 0.42})`);
+                    grad.addColorStop(1, 'rgba(235, 225, 200, 0)');
+                    ctx.fillStyle = grad;
+                } else {
+                    ctx.fillStyle = `rgba(250, 244, 228, ${f.alpha})`;
+                }
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            if (!prefersReduced) {
+                requestAnimationFrame(drawFrame);
+            }
+        }
+
+        drawFrame();
+    </script>
+</body>
+</html>
